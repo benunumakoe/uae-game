@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UAE Builders : Grade 7 Urbanization Game</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            user-select: none;
+        }
+        body {
+            background: linear-gradient(145deg, #f5e7c8 0%, #e4d5b6 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Segoe UI', Roboto, system-ui, sans-serif;
+            margin: 0;
+            padding: 12px;
+        }
+        .game-wrapper {
+            max-width: 1000px;
+            width: 100%;
+            background: #c9ab7d;
+            background-image: radial-gradient(circle at 20% 30%, #dbbc91, #b48c5c);
+            border-radius: 60px 60px 40px 40px;
+            box-shadow: 0 25px 35px rgba(92, 60, 25, 0.5);
+            padding: 20px 20px 30px 20px;
+            border: 5px solid #7a5c3a;
+        }
+        .header {
+            background: #ecd9b4;
+            padding: 18px 20px;
+            border-radius: 100px;
+            margin-bottom: 20px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            border: 3px solid #5f451e;
+            box-shadow: inset 0 2px 5px #ffe3a5, 0 6px 0 #6d4f2b;
+            font-weight: bold;
+            color: #2d2d15;
+        }
+        .title {
+            font-size: 1.9rem;
+            background: #a97c5a;
+            padding: 0.3rem 1.5rem;
+            border-radius: 40px;
+            color: #fef7b6;
+            text-shadow: 3px 3px 0 #5f3e1f;
+            letter-spacing: 2px;
+            box-shadow: inset 0 -3px 0 #5f3e1f;
+        }
+        .stats {
+            display: flex;
+            gap: 25px;
+            background: #7d603e;
+            padding: 10px 25px;
+            border-radius: 50px;
+            color: #ffefc0;
+            box-shadow: inset 0 2px 5px #b59367;
+            font-size: 1.2rem;
+        }
+        .stats span {
+            background: #543d22;
+            padding: 5px 18px;
+            border-radius: 30px;
+            margin-left: 8px;
+            border: 1px solid #ffd78c;
+            color: #fce3a4;
+        }
+        .canvas-container {
+            background: #7f9aa0;
+            background-image: linear-gradient(45deg, #aac0c7 0%, #7e9aa5 100%);
+            border-radius: 50px;
+            padding: 15px;
+            border: 6px solid #5c7a6b;
+            box-shadow: inset 0 0 0 3px #2b4d3e, 0 12px 0 #3b5e4e;
+        }
+        canvas {
+            display: block;
+            width: 100%;
+            height: auto;
+            background: #b5d1d9;
+            background-image: linear-gradient(to bottom, #b5d1d9, #8bb3c2);
+            border-radius: 40px;
+            cursor: pointer;
+            border: 3px solid #3b6d5e;
+            box-shadow: 0 0 0 3px #e0dbb8;
+        }
+        .info-panel {
+            margin-top: 25px;
+            background: #ddc7a4;
+            border-radius: 80px;
+            padding: 15px 25px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            border: 3px solid #5f451e;
+            box-shadow: 0 7px 0 #785f38, inset 0 1px 10px #ffeac2;
+        }
+        .build-buttons {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .city-btn {
+            background: #e7b42c;
+            border: none;
+            font-size: 1.3rem;
+            font-weight: bold;
+            padding: 12px 24px;
+            border-radius: 50px;
+            color: #30200b;
+            box-shadow: 0 7px 0 #9e741b, 0 8px 8px rgba(0,0,0,0.3);
+            cursor: pointer;
+            transition: 0.06s linear;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border: 2px solid #ffe49e;
+        }
+        .city-btn:active {
+            transform: translateY(5px);
+            box-shadow: 0 2px 0 #9e741b, 0 5px 8px rgba(0,0,0,0.3);
+        }
+        .city-btn:disabled {
+            opacity: 0.5;
+            transform: translateY(0);
+            box-shadow: 0 4px 0 #6f551c;
+            pointer-events: none;
+            filter: grayscale(0.5);
+        }
+        .reset-area {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+        .reset-btn {
+            background: #876b4b;
+            color: #ffefcb;
+            border: none;
+            font-size: 1.4rem;
+            padding: 10px 30px;
+            border-radius: 40px;
+            font-weight: bold;
+            box-shadow: 0 6px 0 #4f3a24, 0 5px 10px black;
+            cursor: pointer;
+            transition: 0.06s linear;
+            border: 2px solid #c7a16b;
+        }
+        .reset-btn:active {
+            transform: translateY(5px);
+            box-shadow: 0 2px 0 #4f3a24, 0 5px 10px black;
+        }
+        .message {
+            background: #4b6d5c;
+            color: #f7f0b2;
+            padding: 10px 30px;
+            border-radius: 40px;
+            font-size: 1.2rem;
+            font-weight: 500;
+            border: 2px solid #b3d9b0;
+            min-width: 200px;
+            text-align: center;
+        }
+        .footer {
+            text-align: center;
+            margin-top: 15px;
+            color: #331e0a;
+            font-weight: 600;
+            text-shadow: 0 2px 0 #d6b180;
+            font-size: 1.1rem;
+        }
+        .easy-link {
+            background: #f5d742;
+            padding: 8px 20px;
+            border-radius: 50px;
+            display: inline-block;
+            margin-top: 5px;
+            border: 2px solid #a57c2c;
+            font-size: 1.3rem;
+            letter-spacing: 1px;
+        }
+        .note {
+            background: #efc48c;
+            border-radius: 30px;
+            padding: 5px 15px;
+            font-size: 0.9rem;
+            color: #2d1504;
+        }
+    </style>
+</head>
+<body>
+<div class="game-wrapper">
+    <div class="header">
+        <div class="title">🇦🇪  URBANIZE UAE  🇦🇪</div>
+        <div class="stats">
+            <div>🏙️ POP <span id="popCounter">4,200</span></div>
+            <div>💰 BUDGET <span id="budgetCounter">75k</span></div>
+        </div>
+    </div>
+
+    <div class="canvas-container">
+        <canvas id="gameCanvas" width="950" height="400"></canvas>
+    </div>
+
+    <div class="info-panel">
+        <div class="build-buttons">
+            <button class="city-btn" id="buildHouse">🏠 House <br><small style="font-size:0.7rem;">−5k ▲+80</small></button>
+            <button class="city-btn" id="buildTower">🏢 Tower <br><small style="font-size:0.7rem;">−12k ▲+300</small></button>
+            <button class="city-btn" id="buildRoad">🛣️ Road <br><small style="font-size:0.7rem;">−3k ▲+25</small></button>
+            <button class="city-btn" id="buildPark">🌳 Park <br><small style="font-size:0.7rem;">−4k ▲+40</small></button>
+        </div>
+        <div class="reset-area">
+            <div class="message" id="statusMessage">👇 click ground!</div>
+            <button class="reset-btn" id="resetBtn">🔄 NEW EMIRATE</button>
+        </div>
+    </div>
+    <div class="footer">
+        <div>📱 GRADE 7 HUMANITIES – UAE URBANIZATION</div>
+        <div class="easy-link">🔗 EASY LINK: uae-game.netlify.app</div>
+        <div class="note">✨ Just type this address in your browser! ✨</div>
+    </div>
+</div>
+
+<script>
+    (function() {
+        // ---------- GAME STATE ----------
+        let population = 4200;          // thousands (e.g., 4,200)
+        let budget = 75000;              // in thousands (75,000)
+        const MAX_BUDGET = 99999;
+
+        // buildings array: each { type, x, y }
+        let buildings = [];
+
+        // canvas & context
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+
+        // DOM elements
+        const popSpan = document.getElementById('popCounter');
+        const budgetSpan = document.getElementById('budgetCounter');
+        const statusMsg = document.getElementById('statusMessage');
+
+        // Buttons
+        const houseBtn = document.getElementById('buildHouse');
+        const towerBtn = document.getElementById('buildTower');
+        const roadBtn = document.getElementById('buildRoad');
+        const parkBtn = document.getElementById('buildPark');
+        const resetBtn = document.getElementById('resetBtn');
+
+        // ----- helper to format numbers ----
+        function formatPop(p) {
+            return p >= 1000 ? (p/1000).toFixed(1) + 'k' : p.toString();
+        }
+        function updateDisplay() {
+            popSpan.innerText = formatPop(population);
+            budgetSpan.innerText = budget + 'k';
+        }
+
+        // ----- check affordability (cost in thousands) -----
+        function canAfford(cost) {
+            return budget >= cost;
+        }
+
+        // ----- draw everything (map & buildings) -----
+        function drawCity() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // --- background sky & sand ---
+            const sandGrad = ctx.createLinearGradient(0, 250, 0, 400);
+            sandGrad.addColorStop(0, '#dbb07c');
+            sandGrad.addColorStop(1, '#b8844b');
+            ctx.fillStyle = sandGrad;
+            ctx.fillRect(0, 250, canvas.width, 150);
+
+            // sky gradient
+            const skyGrad = ctx.createLinearGradient(0, 0, 0, 250);
+            skyGrad.addColorStop(0, '#b7dde8');
+            skyGrad.addColorStop(1, '#ecd8b4');
+            ctx.fillStyle = skyGrad;
+            ctx.fillRect(0, 0, canvas.width, 250);
+
+            // draw faint dunes
+            ctx.fillStyle = '#cfa776';
+            ctx.globalAlpha = 0.3;
+            ctx.beginPath();
+            ctx.arc(200, 280, 120, 0, Math.PI, true);
+            ctx.fill();
+            ctx.beginPath();
+            ctx.arc(700, 320, 150, 0, Math.PI, true);
+            ctx.fill();
+            ctx.globalAlpha = 1.0;
+
+            // --- draw grid lines (urban plots) ---
+            ctx.strokeStyle = '#6b4f38';
+            ctx.lineWidth = 0.8;
+            ctx.globalAlpha = 0.25;
+            for (let i = 0; i < canvas.width; i += 50) {
+                ctx.beginPath();
+                ctx.moveTo(i, 250);
+                ctx.lineTo(i, 400);
+                ctx.strokeStyle = '#534b3b';
+                ctx.stroke();
+            }
+            for (let j = 250; j < 400; j += 30) {
+                ctx.beginPath();
+                ctx.moveTo(0, j);
+                ctx.lineTo(canvas.width, j);
+                ctx.strokeStyle = '#7b6348';
+                ctx.stroke();
+            }
+            ctx.globalAlpha = 1;
+
+            // ---- draw each building from array ----
+            for (let b of buildings) {
+                const x = b.x;
+                const y = b.y;
+
+                if (b.type === 'house') {
+                    // house: small rectangle + roof
+                    ctx.fillStyle = '#f0e3d0';
+                    ctx.fillRect(x-15, y-20, 30, 20);
+                    ctx.fillStyle = '#c97c54';
+                    ctx.fillRect(x-8, y-30, 16, 12);
+                    ctx.fillStyle = '#4f6a8a';
+                    ctx.fillRect(x-5, y-18, 4, 8);
+                }
+                else if (b.type === 'tower') {
+                    // tower : modern glass
+                    ctx.fillStyle = '#3d5f7a';
+                    ctx.fillRect(x-12, y-70, 24, 70);
+                    for (let i=0; i<5; i++) {
+                        ctx.fillStyle = '#e8d348';
+                        ctx.fillRect(x-8, y-60 + i*12, 5, 5);
+                        ctx.fillRect(x+2, y-60 + i*12, 5, 5);
+                    }
+                }
+                else if (b.type === 'road') {
+                    // road segment : dark grey with dashes
+                    ctx.fillStyle = '#404040';
+                    ctx.fillRect(x-25, y-8, 50, 16);
+                    ctx.fillStyle = '#f5d742';
+                    for (let d=-15; d<=15; d+=10) {
+                        ctx.fillRect(x + d -2, y-3, 6, 6);
+                    }
+                }
+                else if (b.type === 'park') {
+                    // little green patch with mini trees
+                    ctx.fillStyle = '#78ab46';
+                    ctx.fillRect(x-20, y-15, 40, 20);
+                    ctx.fillStyle = '#327345';
+                    ctx.beginPath();
+                    ctx.arc(x-10, y-25, 8, 0, 2*Math.PI);
+                    ctx.fill();
+                    ctx.beginPath();
+                    ctx.arc(x+12, y-27, 7, 0, 2*Math.PI);
+                    ctx.fill();
+                }
+            }
+
+            // ---- draw coastline / modern urban hint ----
+            ctx.font = 'bold 18px "Segoe UI", Verdana';
+            ctx.fillStyle = '#2c4d4c';
+            ctx.fillText('🗺️ Dubai • Abu Dhabi • Sharjah', 40, 80);
+            ctx.font = '14px monospace';
+            ctx.fillStyle = '#213b2b';
+            ctx.fillText('click sand to build', 730, 140);
+        }
+
+        // ---- check if any building near (avoid overlap) ----
+        function isSpotOccupied(x, y, threshold=30) {
+            for (let b of buildings) {
+                const dist = Math.hypot(b.x - x, b.y - y);
+                if (dist < threshold) return true;
+            }
+            return false;
+        }
+
+        // ---- selected building mode ----
+        let selectedMode = null;
+
+        function setMode(mode) {
+            selectedMode = mode;
+            let modeName = { house:'HOUSE', tower:'TOWER', road:'ROAD', park:'PARK' }[mode] || '';
+            statusMsg.innerText = `🛠️ Mode: ${modeName} — click map`;
+        }
+
+        // ---- reset game ----
+        function resetGame() {
+            population = 4200;
+            budget = 75000;
+            buildings = [];
+            selectedMode = null;
+            updateDisplay();
+            drawCity();
+            statusMsg.innerText = '🌴 New emirate. Start building!';
+        }
+
+        // ---- disable buttons if not affordable ----
+        function refreshButtons() {
+            houseBtn.disabled = !canAfford(5);
+            towerBtn.disabled = !canAfford(12);
+            roadBtn.disabled = !canAfford(3);
+            parkBtn.disabled = !canAfford(4);
+        }
+
+        // ---- canvas click handler ----
+        canvas.addEventListener('click', (e) => {
+            const rect = canvas.getBoundingClientRect();
+            const scaleX = canvas.width / rect.width;
+            const scaleY = canvas.height / rect.height;
+
+            const mouseCanvasX = (e.clientX - rect.left) * scaleX;
+            const mouseCanvasY = (e.clientY - rect.top) * scaleY;
+
+            // restrict to building area (below horizon line 250, above 400)
+            if (mouseCanvasY < 250 || mouseCanvasY > 390) {
+                statusMsg.innerText = '🏜️ Click on the development area';
+                return;
+            }
+
+            if (!selectedMode) {
+                statusMsg.innerText = '🎯 First choose a building ⬇️';
+                return;
+            }
+
+            // round to grid-ish position
+            const snapX = Math.round(mouseCanvasX / 25) * 25;
+            const snapY = Math.round(mouseCanvasY / 20) * 20;
+            if (snapX < 20 || snapX > canvas.width-20) return;
+
+            if (isSpotOccupied(snapX, snapY, 34)) {
+                statusMsg.innerText = '🚧 Spot too crowded!';
+                return;
+            }
+
+            let cost = 0, popInc = 0, type = '';
+            if (selectedMode === 'house') { cost = 5; popInc = 80; type='house'; }
+            else if (selectedMode === 'tower') { cost = 12; popInc = 300; type='tower'; }
+            else if (selectedMode === 'road') { cost = 3; popInc = 25; type='road'; }
+            else if (selectedMode === 'park') { cost = 4; popInc = 40; type='park'; }
+
+            if (!canAfford(cost)) {
+                statusMsg.innerText = '💰 Insufficient funds';
+                return;
+            }
+
+            // perform transaction
+            population += popInc;
+            budget -= cost;
+            buildings.push({ type: type, x: snapX, y: snapY });
+            updateDisplay();
+            drawCity();
+            statusMsg.innerText = `✅ built ${type} +${popInc}k people!`;
+            refreshButtons();
+        });
+
+        // ---- button listeners ----
+        houseBtn.addEventListener('click', () => setMode('house'));
+        towerBtn.addEventListener('click', () => setMode('tower'));
+        roadBtn.addEventListener('click', () => setMode('road'));
+        parkBtn.addEventListener('click', () => setMode('park'));
+
+        resetBtn.addEventListener('click', () => {
+            resetGame();
+            refreshButtons();
+        });
+
+        // initial draw
+        resetGame();
+        refreshButtons();
+
+        // Make link copyable (optional but nice)
+        const linkDiv = document.querySelector('.easy-link');
+        linkDiv.addEventListener('click', () => {
+            navigator.clipboard?.writeText('uae-game.netlify.app').then(() => {
+                statusMsg.innerText = '📋 Link copied! Share with class';
+            }).catch(() => {
+                statusMsg.innerText = '📌 Just type: uae-game.netlify.app';
+            });
+        });
+    })();
+</script>
+</body>
+</html>
